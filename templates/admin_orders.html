@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Admin Orders{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+
+    <h3 class="mb-4">📦 All Orders</h3>
+
+    {% if orders %}
+        {% for order in orders %}
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <h6 class="mb-1">
+                                Order #{{ order.id }}
+                            </h6>
+                            <small class="text-muted">
+                                User: {{ order.user }}
+                            </small>
+                        </div>
+
+                        <strong>
+                            ₹ {{ order.total_amount }}
+                        </strong>
+                    </div>
+
+                    <!-- STATUS UPDATE -->
+                    <form method="post"
+                          action="/admin/update-order/{{ order.id }}"
+                          class="d-flex gap-2 align-items-center">
+
+                        <select name="status" class="form-select w-auto">
+                            <option value="Pending"
+                                {% if order.status == 'Pending' %}selected{% endif %}>
+                                Pending
+                            </option>
+                            <option value="Shipped"
+                                {% if order.status == 'Shipped' %}selected{% endif %}>
+                                Shipped
+                            </option>
+                            <option value="Delivered"
+                                {% if order.status == 'Delivered' %}selected{% endif %}>
+                                Delivered
+                            </option>
+                        </select>
+
+                        <button class="btn btn-dark btn-sm">
+                            Update
+                        </button>
+
+                        <a href="{{ url_for('admin_order_details', order_id=order.id) }}"
+                           class="btn btn-sm btn-dark">
+                           View
+                        </a>
+                    </form>
+
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info">
+            No orders placed yet.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

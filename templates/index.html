@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Handicraft Store{% endblock %}
+
+{% block content %}
+
+<!-- 🎯 HERO SECTION -->
+<div class="p-5 mb-4 text-white rounded"
+     style="background: url('{{ url_for('static', filename='images/hero.jpg') }}') center/cover no-repeat;">
+
+    <div class="col-md-6 px-0">
+        <h1 class="display-5 fw-bold">Adapting Timeless Craft Forms</h1>
+        <p class="lead">Reviving handicrafts and folk art forms</p>
+        <a href="/" class="btn btn-warning btn-lg">Shop Now</a>
+    </div>
+</div>
+
+<!-- 🔍 SEARCH -->
+<form method="get" action="/" class="mb-4">
+    <div class="input-group">
+        <input type="text" name="search" class="form-control"
+               placeholder="Search products..." value="{{ search_term or '' }}">
+        <button class="btn btn-dark">Search</button>
+    </div>
+</form>
+
+<!-- 🛍 PRODUCT GRID -->
+<div class="row">
+
+{% for product in products %}
+    <div class="col-md-3 mb-4">
+        <div class="card h-100 shadow-sm">
+
+            <img src="{{ url_for('static', filename='images/' + product.image) }}"
+                 class="card-img-top"
+                 style="height:220px; object-fit:cover;">
+
+            <div class="card-body">
+                <h6 class="card-title mb-1">{{ product.name }}</h6>
+                <p class="text-muted small">{{ product.category }}</p>
+                <strong>₹ {{ product.price }}</strong>
+            </div>
+
+            <div class="card-footer bg-white border-0">
+                {% if session.get('user') %}
+                    <form action="/add-to-cart/{{ product.id }}" method="post">
+                        <button class="btn btn-warning w-100 mb-2">
+                            Add to Cart
+                        </button>
+                    </form>
+
+                    <button class="btn btn-outline-dark w-100"
+                            data-bs-toggle="modal"
+                            data-bs-target="#quickViewModal{{ product.id }}">
+                        👁 Quick View
+                    </button>
+                {% else %}
+                    <a href="/login" class="btn btn-outline-dark w-100">
+                        Login to Buy
+                    </a>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 🪟 QUICK VIEW MODAL -->
+    <div class="modal fade" id="quickViewModal{{ product.id }}" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ product.name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            <img src="{{ url_for('static', filename='images/' + product.image) }}"
+                                 class="img-fluid rounded">
+                        </div>
+
+                        <div class="col-md-6">
+                            <p class="text-muted">{{ product.category }}</p>
+                            <h4>₹ {{ product.price }}</h4>
+                            <p>{{ product.description }}</p>
+
+                            {% if session.get('user') %}
+                                <form action="/add-to-cart/{{ product.id }}" method="post">
+                                    <button class="btn btn-warning w-100">
+                                        Add to Cart
+                                    </button>
+                                </form>
+                            {% else %}
+                                <a href="/login" class="btn btn-outline-dark w-100">
+                                    Login to Buy
+                                </a>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+{% endfor %}
+
+</div>
+
+<!-- 📄 PAGINATION -->
+<div class="d-flex justify-content-center gap-3 mt-4">
+
+    {% if pagination.has_prev %}
+        <a class="btn btn-outline-dark"
+           href="/?page={{ pagination.prev_num }}
+           {% if selected_category %}&category={{ selected_category }}{% endif %}
+           {% if search_term %}&search={{ search_term }}{% endif %}">
+            Prev
+        </a>
+    {% endif %}
+
+    <span class="align-self-center">
+        Page {{ pagination.page }} of {{ pagination.pages }}
+    </span>
+
+    {% if pagination.has_next %}
+        <a class="btn btn-outline-dark"
+           href="/?page={{ pagination.next_num }}
+           {% if selected_category %}&category={{ selected_category }}{% endif %}
+           {% if search_term %}&search={{ search_term }}{% endif %}">
+            Next
+        </a>
+    {% endif %}
+
+</div>
+
+{% endblock %}

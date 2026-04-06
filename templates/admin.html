@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f5f7fb;
+        }
+
+        .dashboard-card {
+            border-radius: 14px;
+            background: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,.05);
+            padding: 25px;
+            text-align: center;
+        }
+
+        .dashboard-card h3 {
+            font-weight: 700;
+        }
+
+        .dashboard-card p {
+            color: #777;
+            margin: 0;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(0,0,0,.05);
+            padding: 25px;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(0,0,0,.05);
+            padding: 20px;
+        }
+
+        .btn-danger {
+            background: #e60023;
+            border: none;
+        }
+
+        .btn-danger:hover {
+            background: #cc001f;
+        }
+
+        .product-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<body>
+
+<div class="container my-5">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">
+            <i class="bi bi-tools"></i> Admin Dashboard
+        </h3>
+
+        <div>
+            <a href="/" class="btn btn-outline-dark btn-sm">View Store</a>
+            <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <h3>{{ total_products }}</h3>
+                <p>Products</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <h3>{{ total_users }}</h3>
+                <p>Users</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <h3>{{ total_orders }}</h3>
+                <p>Orders</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <h3>₹ {{ total_revenue }}</h3>
+                <p>Revenue</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORDER STATUS ANALYTICS -->
+<div class="row g-4 mb-5">
+
+    <div class="col-md-4">
+        <div class="dashboard-card text-center">
+            <h4 class="text-warning">{{ pending_orders }}</h4>
+            <p>Pending Orders</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="dashboard-card text-center">
+            <h4 class="text-primary">{{ shipped_orders }}</h4>
+            <p>Shipped Orders</p>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="dashboard-card text-center">
+            <h4 class="text-success">{{ delivered_orders }}</h4>
+            <p>Delivered Orders</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- 📈 MONTHLY SALES CHART -->
+<div class="table-card mb-5">
+    <h5 class="fw-bold mb-3">📈 Monthly Sales</h5>
+    <canvas id="salesChart" height="120"></canvas>
+</div>
+
+
+    <!-- ADD PRODUCT -->
+    <div class="form-card mb-5">
+        <h5 class="fw-bold mb-3">➕ Add New Product</h5>
+
+        <form method="post" enctype="multipart/form-data" class="row g-3">
+
+            <div class="col-md-6">
+                <input class="form-control" name="name" placeholder="Product Name" required>
+            </div>
+
+            <div class="col-md-6">
+                <input class="form-control" type="number" name="price" placeholder="Price" required>
+            </div>
+
+            <div class="col-12">
+                <textarea class="form-control" name="description" rows="3" placeholder="Product Description"></textarea>
+            </div>
+
+            <div class="col-md-6">
+                <select class="form-select" name="category" required>
+                    <option value="">Select Category</option>
+                    <option>Art</option>
+                    <option>Pottery</option>
+                    <option>Jewelry</option>
+                    <option>Handmade Decor</option>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <input class="form-control" type="file" name="image" required>
+            </div>
+
+            <div class="col-12">
+                <button class="btn btn-danger px-4">
+                    Add Product
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- PRODUCT LIST -->
+    <div class="table-card">
+        <h5 class="fw-bold mb-3">📦 Products</h5>
+
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Price</th>
+                        <th>Category</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td>
+                            <img src="{{ url_for('static', filename='images/' ~ product.image) }}"
+                                 class="product-img">
+                        </td>
+                        <td>{{ product.name }}</td>
+                        <td>₹ {{ product.price }}</td>
+                        <td>{{ product.category }}</td>
+                        <td class="text-end">
+                            <a href="/admin/edit/{{ product.id }}"
+                               class="btn btn-sm btn-outline-dark">
+                                Edit
+                            </a>
+
+                            <a href="/admin/delete/{{ product.id }}"
+                               class="btn btn-sm btn-outline-danger"
+                               onclick="return confirm('Delete this product?')">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+<script>
+const ctx = document.getElementById('salesChart');
+
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ sales_labels | tojson }},
+        datasets: [{
+            label: 'Revenue (₹)',
+            data: {{ sales_values | tojson }},
+            borderColor: '#e60023',
+            backgroundColor: 'rgba(230,0,35,0.15)',
+            tension: 0.4,
+            fill: true,
+            pointRadius: 5
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+<div class="row mt-5">
+
+    <!-- High Selling -->
+    <div class="col-md-6">
+        <div class="table-card">
+            <h5 class="fw-bold text-success mb-3">
+                🔥 High Selling Products
+            </h5>
+
+            {% if high_selling %}
+                {% for product in high_selling %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>{{ product.product_name }}</span>
+                        <strong>{{ product.total_sold }} sold</strong>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">No sales data yet</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Low Selling -->
+    <div class="col-md-6">
+        <div class="table-card">
+            <h5 class="fw-bold text-danger mb-3">
+                📉 Low Selling Products
+            </h5>
+
+            {% if low_selling %}
+                {% for product in low_selling %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>{{ product.product_name }}</span>
+                        <strong>{{ product.total_sold }} sold</strong>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">No sales data yet</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

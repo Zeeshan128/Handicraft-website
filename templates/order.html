@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<style>
+.order-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    transition: 0.2s ease;
+}
+.order-card:hover {
+    transform: translateY(-3px);
+}
+
+.status-badge {
+    font-size: 13px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.status-Pending { background:#fff3cd; color:#856404; }
+.status-Shipped { background:#cfe2ff; color:#084298; }
+.status-Delivered { background:#d1e7dd; color:#0f5132; }
+.status-Cancelled { background:#f8d7da; color:#842029; }
+
+.filter-btn {
+    border-radius: 25px;
+    padding: 6px 16px;
+    font-size: 14px;
+}
+</style>
+
+<div class="container my-4">
+
+    <!-- BREADCRUMB -->
+    <p class="text-muted small mb-3">
+        Home › My Account › <strong>My Orders</strong>
+    </p>
+
+    <!-- FILTER BUTTONS -->
+    <div class="d-flex gap-2 mb-4">
+        <a href="/orders" class="btn btn-outline-dark filter-btn">All</a>
+        <a href="/orders?status=Pending" class="btn btn-outline-dark filter-btn">In Progress</a>
+        <a href="/orders?status=Delivered" class="btn btn-outline-dark filter-btn">Delivered</a>
+        <a href="/orders?status=Cancelled" class="btn btn-outline-dark filter-btn">Cancelled</a>
+    </div>
+
+    {% if orders %}
+        {% for order in orders %}
+        <div class="order-card mb-3">
+
+            <!-- STATUS + DATE -->
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="status-badge status-{{ order.status }}">
+                    ● {{ order.status }}
+                </span>
+                <small class="text-muted">
+                    {{ order.created_at.strftime("%d %b %Y") if order.created_at else "" }}
+                </small>
+            </div>
+
+            <!-- MAIN CONTENT -->
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div class="d-flex align-items-center">
+
+                    <!-- PRODUCT IMAGE -->
+                    {% set first_item = order.order_items[0] if order.order_items else None %}
+                    {% if first_item %}
+                    <img src="{{ url_for('static', filename='images/' ~ first_item.product_image) }}"
+                         width="70"
+                         height="70"
+                         style="object-fit:cover;border-radius:10px;">
+                    {% endif %}
+
+                    <div class="ms-3">
+                        <h6 class="mb-1 text-danger fw-bold">
+                            Order ID: {{ order.id }}
+                        </h6>
+
+                        <p class="mb-1 text-muted">
+                            {{ first_item.product_name if first_item }}
+                            {% if order.order_items|length > 1 %}
+                                & {{ order.order_items|length - 1 }} more items
+                            {% endif %}
+                        </p>
+
+                        <strong>₹ {{ order.total_amount }}</strong>
+                    </div>
+                </div>
+
+                <!-- ARROW BUTTON -->
+                <a href="/orders/{{ order.id }}"
+                   class="text-dark fs-4 text-decoration-none">
+                    ›
+                </a>
+
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-info">
+            You have not placed any orders yet.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>UPI Payment</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+
+<body class="container mt-4">
+
+<h5 class="mb-3">Payment Options</h5>
+
+<div class="card p-4">
+
+    <p class="fw-bold mb-3">
+        Additional 5% discount on UPI
+    </p>
+
+    <div class="text-center mb-3">
+        <p class="text-muted">
+            Pay using PhonePe / GPay / Paytm
+        </p>
+    </div>
+
+    <button id="pay-btn" class="btn btn-success w-100 py-2">
+        Pay ₹ {{ amount // 100 }}
+    </button>
+
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+var options = {
+    "key": "{{ razorpay_key }}",
+
+    // ✅ amount already in paise — DO NOT multiply again
+    "amount": "{{ amount }}",
+
+    "currency": "INR",
+    "name": "The India Craft Project",
+    "description": "Order Payment",
+    "order_id": "{{ razorpay_order_id }}",
+
+    // ✅ ONLY UPI
+    "method": {
+        "upi": true,
+        "card": false,
+        "netbanking": false,
+        "wallet": false
+    },
+
+    // ✅ AFTER PAYMENT — VERIFY ON SERVER
+    "handler": function (response) {
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = "/verify-payment";
+
+        const fields = {
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_signature: response.razorpay_signature,
+            order_id: "{{ order_id }}"
+        };
+
+        for (const key in fields) {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = key;
+            input.value = fields[key];
+            form.appendChild(input);
+        }
+
+        document.body.appendChild(form);
+        form.submit();
+    },
+
+    "theme": {
+        "color": "#e60023"
+    }
+};
+
+var rzp = new Razorpay(options);
+
+document.getElementById('pay-btn').onclick = function () {
+    rzp.open();
+};
+</script>
+
+</body>
+</html>

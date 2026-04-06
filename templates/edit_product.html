@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Product{% endblock %}
+
+{% block content %}
+
+<h2>Edit Product</h2>
+
+<form method="post" enctype="multipart/form-data" style="max-width:400px;">
+
+    <input type="text" name="name"
+           value="{{ product.name }}"
+           class="form-control mb-2"
+           required>
+
+    <input type="number" name="price"
+           value="{{ product.price }}"
+           class="form-control mb-2"
+           required>
+
+    <textarea name="description"
+              class="form-control mb-2"
+              rows="4">{{ product.description }}</textarea>
+
+    <select name="category" class="form-control mb-2" required>
+        <option value="Art" {% if product.category == 'Art' %}selected{% endif %}>Art</option>
+        <option value="Pottery" {% if product.category == 'Pottery' %}selected{% endif %}>Pottery</option>
+        <option value="Jewelry" {% if product.category == 'Jewelry' %}selected{% endif %}>Jewelry</option>
+        <option value="Handmade Decor" {% if product.category == 'Handmade Decor' %}selected{% endif %}>Handmade Decor</option>
+    </select>
+
+    <p>Current Image:</p>
+    <img src="{{ url_for('static', filename='images/' ~ product.image) }}"
+         width="120" class="mb-2">
+
+    <input type="file" name="image" class="form-control mb-3">
+
+    <button class="btn btn-warning">Update Product</button>
+    <a href="/admin" class="btn btn-secondary">Cancel</a>
+
+</form>
+
+{% endblock %}
